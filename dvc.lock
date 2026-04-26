@@ -1,0 +1,430 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python hoursing/predict.py
+    deps:
+    - path: hoursing/predict.py
+      hash: md5
+      md5: 793a3db26ecddc83be8e4a520817f41c
+      size: 3222
+    - path: tpu_8EM52_ML_course/6/data/raw/housing.csv
+      hash: md5
+      md5: 966027587b6d092cfb674a5061e7933e
+      size: 1343045
+    outs:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: c2288454f800bf89b6e2c0cd570aa941
+      size: 995417
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8a4b25a7a37af812bb69251ccab0ba97
+      size: 37710
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: bd6e8b3faf4467219c7e40029ebd0bda
+      size: 2983871
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: 5d51fe3d507f1bd932c03f45c342fe66
+      size: 113183
+    - path: data/processed/val_features.csv
+      hash: md5
+      md5: b3a396daba1a93bb3ac210c96338fafb
+      size: 994811
+    - path: data/processed/val_labels.csv
+      hash: md5
+      md5: c0bfcf58bd8daa7e8a3927c00febc120
+      size: 37768
+  linear_learn:
+    cmd: python hoursing/linear_regression/learn/linear_reg_learn.py
+    deps:
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: bd6e8b3faf4467219c7e40029ebd0bda
+      size: 2983871
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: 5d51fe3d507f1bd932c03f45c342fe66
+      size: 113183
+    - path: hoursing/linear_regression/learn/linear_reg_learn.py
+      hash: md5
+      md5: 3cc911267da866a10f68ba75879e7b9d
+      size: 3654
+    - path: hoursing/linear_regression/para.yaml
+      hash: md5
+      md5: 2f9f1d887857a85977ce9ad1ef4db368
+      size: 50
+    outs:
+    - path: hoursing/linear_regression/learn_metrics.json
+      hash: md5
+      md5: aac6e97382ee1a792102c789a3594323
+      size: 52
+    - path: hoursing/linear_regression/model.pkl
+      hash: md5
+      md5: 803e855b62b5df0c82c36cca3f9d5e13
+      size: 1505
+  linear_valid:
+    cmd: python hoursing/linear_regression/validation/linear_reg_valid.py
+    deps:
+    - path: data/processed/val_features.csv
+      hash: md5
+      md5: b3a396daba1a93bb3ac210c96338fafb
+      size: 994811
+    - path: data/processed/val_labels.csv
+      hash: md5
+      md5: c0bfcf58bd8daa7e8a3927c00febc120
+      size: 37768
+    - path: hoursing/linear_regression/model.pkl
+      hash: md5
+      md5: 803e855b62b5df0c82c36cca3f9d5e13
+      size: 1505
+    - path: hoursing/linear_regression/validation/linear_reg_valid.py
+      hash: md5
+      md5: a8515aff1c2d1d4ede34116cdd419d58
+      size: 2253
+    outs:
+    - path: hoursing/linear_regression/validation/validation_metrics.json
+      hash: md5
+      md5: 575b2e2d59dc5e3c287585c029576b01
+      size: 49
+  linear_test:
+    cmd: python hoursing/linear_regression/test/linear_reg_test.py
+    deps:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: c2288454f800bf89b6e2c0cd570aa941
+      size: 995417
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8a4b25a7a37af812bb69251ccab0ba97
+      size: 37710
+    - path: hoursing/linear_regression/model.pkl
+      hash: md5
+      md5: 803e855b62b5df0c82c36cca3f9d5e13
+      size: 1505
+    - path: hoursing/linear_regression/test/linear_reg_test.py
+      hash: md5
+      md5: 4201cdb76c27e215dc1b937512e07f7c
+      size: 2239
+    outs:
+    - path: hoursing/linear_regression/test/test_metrics.json
+      hash: md5
+      md5: fbd990f57566d5813e4c385e82f97a8e
+      size: 51
+  tree_learn:
+    cmd: python hoursing/decision_tree/learn1/decision_tree_learn.py
+    deps:
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: bd6e8b3faf4467219c7e40029ebd0bda
+      size: 2983871
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: 5d51fe3d507f1bd932c03f45c342fe66
+      size: 113183
+    - path: hoursing/decision_tree/learn1/decision_tree_learn.py
+      hash: md5
+      md5: 29fcf25abdfa17db9b576bc1fa5af3d1
+      size: 3974
+    - path: hoursing/decision_tree/para.yaml
+      hash: md5
+      md5: aa984434450c68236d3ff2717989bb94
+      size: 74
+    outs:
+    - path: hoursing/decision_tree/learn_metrics.json
+      hash: md5
+      md5: 89b8c6482180ab307c09602ad6393f2d
+      size: 53
+    - path: hoursing/decision_tree/model.pkl
+      hash: md5
+      md5: 415398b9fab08f7124a7b9838078f943
+      size: 78641
+  tree_valid:
+    cmd: python hoursing/decision_tree/validation/decision_tree_validation.py
+    deps:
+    - path: data/processed/val_features.csv
+      hash: md5
+      md5: b3a396daba1a93bb3ac210c96338fafb
+      size: 994811
+    - path: data/processed/val_labels.csv
+      hash: md5
+      md5: c0bfcf58bd8daa7e8a3927c00febc120
+      size: 37768
+    - path: hoursing/decision_tree/model.pkl
+      hash: md5
+      md5: 415398b9fab08f7124a7b9838078f943
+      size: 78641
+    - path: hoursing/decision_tree/validation/decision_tree_validation.py
+      hash: md5
+      md5: 2566ce9361f93d8594e3a3c8b3e5d3c3
+      size: 2244
+    outs:
+    - path: hoursing/decision_tree/validation/validation_metrics.json
+      hash: md5
+      md5: 3a2a708e6253afb6de8566f0330f95f4
+      size: 49
+  tree_test:
+    cmd: python hoursing/decision_tree/test/decision_tree_test.py
+    deps:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: c2288454f800bf89b6e2c0cd570aa941
+      size: 995417
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8a4b25a7a37af812bb69251ccab0ba97
+      size: 37710
+    - path: hoursing/decision_tree/model.pkl
+      hash: md5
+      md5: 415398b9fab08f7124a7b9838078f943
+      size: 78641
+    - path: hoursing/decision_tree/test/decision_tree_test.py
+      hash: md5
+      md5: d097a9721ca703878d0fedec8bc8bb55
+      size: 2024
+    outs:
+    - path: hoursing/decision_tree/test/test_metrics.json
+      hash: md5
+      md5: def8b83636f56fe453c1c37bfed92df2
+      size: 51
+  CatBoost_learn:
+    cmd: python hoursing/CatBoost/learn/CatBoost_learn.py
+    deps:
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: bd6e8b3faf4467219c7e40029ebd0bda
+      size: 2983871
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: 5d51fe3d507f1bd932c03f45c342fe66
+      size: 113183
+    - path: hoursing/CatBoost/learn/CatBoost_learn.py
+      hash: md5
+      md5: 7260fb1dd56389e8b1d25495660d35f2
+      size: 3291
+    - path: hoursing/CatBoost/para.yaml
+      hash: md5
+      md5: beab6e4fedc6fd3bc2c26848207d497d
+      size: 151
+    outs:
+    - path: hoursing/CatBoost/learn_metrics.json
+      hash: md5
+      md5: 479d87239d2dbd12eb446bb6be1acc0c
+      size: 53
+    - path: hoursing/CatBoost/model.pkl
+      hash: md5
+      md5: e352a6c55d4e677da03a4f822aeed662
+      size: 1121168
+  CatBoost_valid:
+    cmd: python hoursing/CatBoost/validation/CatBoost_validation.py
+    deps:
+    - path: data/processed/val_features.csv
+      hash: md5
+      md5: b3a396daba1a93bb3ac210c96338fafb
+      size: 994811
+    - path: data/processed/val_labels.csv
+      hash: md5
+      md5: c0bfcf58bd8daa7e8a3927c00febc120
+      size: 37768
+    - path: hoursing/CatBoost/model.pkl
+      hash: md5
+      md5: e352a6c55d4e677da03a4f822aeed662
+      size: 1121168
+    - path: hoursing/CatBoost/validation/CatBoost_validation.py
+      hash: md5
+      md5: 5668d70b3d86562b03face6af4cdc946
+      size: 2017
+    outs:
+    - path: hoursing/CatBoost/validation/validation_metrics.json
+      hash: md5
+      md5: 86e6d5136da90cfe11c5bc9f6fe21b76
+      size: 49
+  CatBoost_test:
+    cmd: python hoursing/CatBoost/test/CatBoost_test.py
+    deps:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: c2288454f800bf89b6e2c0cd570aa941
+      size: 995417
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8a4b25a7a37af812bb69251ccab0ba97
+      size: 37710
+    - path: hoursing/CatBoost/model.pkl
+      hash: md5
+      md5: e352a6c55d4e677da03a4f822aeed662
+      size: 1121168
+    - path: hoursing/CatBoost/test/CatBoost_test.py
+      hash: md5
+      md5: 06fdacb165dd130628cfb7b73d138eff
+      size: 2024
+    outs:
+    - path: hoursing/CatBoost/test/test_metrics.json
+      hash: md5
+      md5: 5a60ba126c23fa87bba6a3ac70a944db
+      size: 51
+  XGBoost_learn:
+    cmd: python hoursing/XGBoost/learn/XGBoost_learn.py
+    deps:
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: bd6e8b3faf4467219c7e40029ebd0bda
+      size: 2983871
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: 5d51fe3d507f1bd932c03f45c342fe66
+      size: 113183
+    - path: hoursing/XGBoost/learn/XGBoost_learn.py
+      hash: md5
+      md5: a87597ebc835d245e4a3682669c4c969
+      size: 3693
+    - path: hoursing/XGBoost/para.yaml
+      hash: md5
+      md5: 9400a376eb941917171b31bde982ee3b
+      size: 158
+    outs:
+    - path: hoursing/XGBoost/learn_metrics.json
+      hash: md5
+      md5: 216746e1a6df40045ca0f3b6dac436c6
+      size: 52
+    - path: hoursing/XGBoost/model.pkl
+      hash: md5
+      md5: 1e48bb12527a848463a7c561ede96081
+      size: 4473058
+  XGBoost_valid:
+    cmd: python hoursing/XGBoost/validation/XGBoost_validation.py
+    deps:
+    - path: data/processed/val_features.csv
+      hash: md5
+      md5: b3a396daba1a93bb3ac210c96338fafb
+      size: 994811
+    - path: data/processed/val_labels.csv
+      hash: md5
+      md5: c0bfcf58bd8daa7e8a3927c00febc120
+      size: 37768
+    - path: hoursing/XGBoost/model.pkl
+      hash: md5
+      md5: 1e48bb12527a848463a7c561ede96081
+      size: 4473058
+    - path: hoursing/XGBoost/validation/XGBoost_validation.py
+      hash: md5
+      md5: c523bdb99b2b848479a35f5645f1476a
+      size: 2620
+    outs:
+    - path: hoursing/XGBoost/validation/validation_metrics.json
+      hash: md5
+      md5: f22eb977a65effe7d1d05f0514f1fa01
+      size: 48
+  XGBoost_test:
+    cmd: python hoursing/XGBoost/test/XGBoost_test.py
+    deps:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: c2288454f800bf89b6e2c0cd570aa941
+      size: 995417
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8a4b25a7a37af812bb69251ccab0ba97
+      size: 37710
+    - path: hoursing/XGBoost/model.pkl
+      hash: md5
+      md5: 1e48bb12527a848463a7c561ede96081
+      size: 4473058
+    - path: hoursing/XGBoost/test/XGBoost_test.py
+      hash: md5
+      md5: df25268c758495ea0aa7cbe7911c9029
+      size: 2629
+    outs:
+    - path: hoursing/XGBoost/test/test_metrics.json
+      hash: md5
+      md5: 8322a979492a5128ecc08f74fcac6b4c
+      size: 51
+  net_learn:
+    cmd: python hoursing/net/learn/net_learn.py
+    deps:
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: bd6e8b3faf4467219c7e40029ebd0bda
+      size: 2983871
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: 5d51fe3d507f1bd932c03f45c342fe66
+      size: 113183
+    - path: hoursing/net/learn/net_learn.py
+      hash: md5
+      md5: 66c191dab37ba5249e3c856391ff24af
+      size: 3927
+    - path: hoursing/net/para.yaml
+      hash: md5
+      md5: a02603354c4d8f05a7563872835a199b
+      size: 70
+    outs:
+    - path: hoursing/net/learn_metrics.json
+      hash: md5
+      md5: ff405c785befaefe7100240ba36cf096
+      size: 53
+    - path: hoursing/net/model.h5
+      hash: md5
+      md5: bebfbeb78ca7693ae7d9af209ce99d4f
+      size: 66344
+    - path: hoursing/net/scaler.pkl
+      hash: md5
+      md5: 70790c869d368756dc6399232bc20436
+      size: 1007
+  net_valid:
+    cmd: python hoursing/net/validation/net_validation.py
+    deps:
+    - path: data/processed/val_features.csv
+      hash: md5
+      md5: b3a396daba1a93bb3ac210c96338fafb
+      size: 994811
+    - path: data/processed/val_labels.csv
+      hash: md5
+      md5: c0bfcf58bd8daa7e8a3927c00febc120
+      size: 37768
+    - path: hoursing/net/model.h5
+      hash: md5
+      md5: bebfbeb78ca7693ae7d9af209ce99d4f
+      size: 66344
+    - path: hoursing/net/scaler.pkl
+      hash: md5
+      md5: 70790c869d368756dc6399232bc20436
+      size: 1007
+    - path: hoursing/net/validation/net_validation.py
+      hash: md5
+      md5: 2308626bf4348bd20e4c7244f110e461
+      size: 2326
+    outs:
+    - path: hoursing/net/validation/validation_metrics.json
+      hash: md5
+      md5: feab0be2abd08ff0df6b255e1881fd1e
+      size: 49
+  net_test:
+    cmd: python hoursing/net/test/net_test.py
+    deps:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: c2288454f800bf89b6e2c0cd570aa941
+      size: 995417
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8a4b25a7a37af812bb69251ccab0ba97
+      size: 37710
+    - path: hoursing/net/model.h5
+      hash: md5
+      md5: bebfbeb78ca7693ae7d9af209ce99d4f
+      size: 66344
+    - path: hoursing/net/scaler.pkl
+      hash: md5
+      md5: 70790c869d368756dc6399232bc20436
+      size: 1007
+    - path: hoursing/net/test/net_test.py
+      hash: md5
+      md5: 04f85ae2906ac0095c78866072d43a5e
+      size: 2337
+    outs:
+    - path: hoursing/net/test/test_metrics.json
+      hash: md5
+      md5: c835a4f701cf52d043b884dc3e4f6866
+      size: 51
