@@ -5,22 +5,18 @@ import json
 import joblib
 import os
 import matplotlib.pyplot as plt
-from sklearn.tree import DecisionTreeRegressor
+from catboost import CatBoostRegressor
 from sklearn.metrics import mean_squared_error, r2_score
 
-# 获取脚本所在目录的上一级（decision_tree根目录）
 learn_dir = os.path.dirname(os.path.abspath(__file__))
 model_dir = os.path.dirname(learn_dir)
 
-# 创建图片保存目录
 figures_dir = os.path.join(model_dir, 'figures')
 os.makedirs(figures_dir, exist_ok=True)
 
-# 加载训练数据
 X_train = pd.read_csv('data/processed/train_features.csv')
 y_train = pd.read_csv('data/processed/train_labels.csv').squeeze()
 
-# 读取参数文件 para.yaml
 para_path = os.path.join(model_dir, 'para.yaml')
 if os.path.exists(para_path):
     with open(para_path, 'r') as f:
@@ -31,10 +27,9 @@ else:
     print("未找到 para.yaml，使用默认参数")
 
 # 创建并训练模型
-model = DecisionTreeRegressor(**params)
-model.fit(X_train, y_train)
+model = CatBoostRegressor(**params)
+model.fit(X_train, y_train, verbose=False, plot=False)
 
-# 预测训练集
 y_train_pred = model.predict(X_train)
 train_rmse = np.sqrt(mean_squared_error(y_train, y_train_pred))
 train_r2 = r2_score(y_train, y_train_pred)
@@ -42,11 +37,9 @@ train_r2 = r2_score(y_train, y_train_pred)
 print(f"训练集 RMSE: {train_rmse:.2f}")
 print(f"训练集 R2: {train_r2:.4f}")
 
-# 保存模型
 model_path = os.path.join(model_dir, 'model.pkl')
 joblib.dump(model, model_path)
 
-# 保存训练指标
 metrics = {
     'train_rmse': round(float(train_rmse), 2),
     'train_r2': round(float(train_r2), 4)
@@ -71,7 +64,7 @@ plt.figure(figsize=(10, 6))
 plt.barh(range(len(sorted_importances)), sorted_importances, align='center')
 plt.yticks(range(len(sorted_importances)), sorted_names)
 plt.xlabel('Feature Importance')
-plt.title('Top 20 Feature Importance (Decision Tree)')
+plt.title('Top 20 Feature Importance (CatBoost)')
 plt.tight_layout()
 imp_plot_path = os.path.join(figures_dir, 'feature_importance.png')
 plt.savefig(imp_plot_path, dpi=150)

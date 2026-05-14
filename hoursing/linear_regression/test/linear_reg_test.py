@@ -1,0 +1,68 @@
+import pandas as pd
+import numpy as np
+import json
+import joblib
+import os
+import matplotlib.pyplot as plt
+from sklearn.metrics import mean_squared_error, r2_score
+
+test_dir = os.path.dirname(os.path.abspath(__file__))
+linear_reg_dir = os.path.dirname(test_dir)
+
+# 创建图片保存目录（与训练共用）
+figures_dir = os.path.join(linear_reg_dir, 'figures')
+os.makedirs(figures_dir, exist_ok=True)
+
+# 加载测试数据
+X_test = pd.read_csv('data/processed/test_features.csv')
+y_test = pd.read_csv('data/processed/test_labels.csv').squeeze()
+
+# 加载模型
+model_path = os.path.join(linear_reg_dir, 'model.pkl')
+model = joblib.load(model_path)
+
+# 预测测试集
+y_test_pred = model.predict(X_test)
+test_rmse = np.sqrt(mean_squared_error(y_test, y_test_pred))
+test_r2 = r2_score(y_test, y_test_pred)
+
+print(f"测试集 RMSE: {test_rmse:.2f}")
+print(f"测试集 R2: {test_r2:.4f}")
+
+# 保存测试指标
+metrics = {
+    'test_rmse': round(float(test_rmse), 2),
+    'test_r2': round(float(test_r2), 4)
+}
+metrics_path = os.path.join(test_dir, 'test_metrics.json')
+with open(metrics_path, 'w') as f:
+    json.dump(metrics, f, indent=2)
+
+print(f"测试指标已保存至 {metrics_path}")
+
+# ========== 可视化部分 ==========
+# 1. 预测值 vs 真实值散点图
+plt.figure(figsize=(8, 8))
+plt.scatter(y_test, y_test_pred, alpha=0.3, edgecolors='k', linewidth=0.5)
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2)
+plt.xlabel('True Values')
+plt.ylabel('Predictions')
+plt.title('True vs Predicted Values (Test Set)')
+plt.tight_layout()
+scatter_path = os.path.join(figures_dir, 'test_pred_vs_true.png')
+plt.savefig(scatter_path, dpi=150)
+plt.close()
+print(f"测试集散点图已保存至 {scatter_path}")
+
+# 2. 残差分布直方图
+residuals = y_test - y_test_pred
+plt.figure(figsize=(8, 6))
+plt.hist(residuals, bins=50, edgecolor='k', alpha=0.7)
+plt.xlabel('Residuals')
+plt.ylabel('Frequency')
+plt.title('Distribution of Residuals (Test Set)')
+plt.tight_layout()
+resid_path = os.path.join(figures_dir, 'test_residuals_hist.png')
+plt.savefig(resid_path, dpi=150)
+plt.close()
+print(f"测试集残差直方图已保存至 {resid_path}")

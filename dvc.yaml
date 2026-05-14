@@ -1,0 +1,177 @@
+stages:
+  prepare:
+    cmd: python hoursing/predict.py
+    deps:
+      - tpu_8EM52_ML_course/6/data/raw/housing.csv
+      - hoursing/predict.py
+    outs:
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+      - data/processed/val_features.csv
+      - data/processed/val_labels.csv
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+# ================== 线性回归 ==================
+  linear_learn:
+    cmd: python hoursing/linear_regression/learn/linear_reg_learn.py
+    deps:
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+      - hoursing/linear_regression/learn/linear_reg_learn.py
+      - hoursing/linear_regression/para.yaml
+    outs:
+      - hoursing/linear_regression/model.pkl
+    metrics:
+      - hoursing/linear_regression/learn_metrics.json
+
+  linear_valid:
+    cmd: python hoursing/linear_regression/validation/linear_reg_valid.py
+    deps:
+      - data/processed/val_features.csv
+      - data/processed/val_labels.csv
+      - hoursing/linear_regression/model.pkl
+      - hoursing/linear_regression/validation/linear_reg_valid.py
+    metrics:
+      - hoursing/linear_regression/validation/validation_metrics.json
+
+  linear_test:
+    cmd: python hoursing/linear_regression/test/linear_reg_test.py
+    deps:
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+      - hoursing/linear_regression/model.pkl
+      - hoursing/linear_regression/test/linear_reg_test.py
+    metrics:
+      - hoursing/linear_regression/test/test_metrics.json
+      # ================== 决策树 ==================
+  tree_learn:
+    cmd: python hoursing/decision_tree/learn1/decision_tree_learn.py
+    deps:
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+      - hoursing/decision_tree/learn1/decision_tree_learn.py
+      - hoursing/decision_tree/para.yaml
+    outs:
+      - hoursing/decision_tree/model.pkl
+    metrics:
+      - hoursing/decision_tree/learn_metrics.json
+
+  tree_valid:
+    cmd: python hoursing/decision_tree/validation/decision_tree_validation.py
+    deps:
+      - data/processed/val_features.csv
+      - data/processed/val_labels.csv
+      - hoursing/decision_tree/model.pkl
+      - hoursing/decision_tree/validation/decision_tree_validation.py
+    metrics:
+      - hoursing/decision_tree/validation/validation_metrics.json
+
+  tree_test:
+    cmd: python hoursing/decision_tree/test/decision_tree_test.py
+    deps:
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+      - hoursing/decision_tree/model.pkl
+      - hoursing/decision_tree/test/decision_tree_test.py
+    metrics:
+      - hoursing/decision_tree/test/test_metrics.json
+    # ================== CatBoost ==================
+  CatBoost_learn:
+    cmd: python hoursing/CatBoost/learn/CatBoost_learn.py
+    deps:
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+      - hoursing/CatBoost/learn/CatBoost_learn.py
+      - hoursing/CatBoost/para.yaml
+    outs:
+      - hoursing/CatBoost/model.pkl
+    metrics:
+      - hoursing/CatBoost/learn_metrics.json
+
+  CatBoost_valid:
+    cmd: python hoursing/CatBoost/validation/CatBoost_validation.py
+    deps:
+      - data/processed/val_features.csv
+      - data/processed/val_labels.csv
+      - hoursing/CatBoost/model.pkl
+      - hoursing/CatBoost/validation/CatBoost_validation.py
+    metrics:
+      - hoursing/CatBoost/validation/validation_metrics.json
+
+  CatBoost_test:
+    cmd: python hoursing/CatBoost/test/CatBoost_test.py
+    deps:
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+      - hoursing/CatBoost/model.pkl
+      - hoursing/CatBoost/test/CatBoost_test.py
+    metrics:
+      - hoursing/CatBoost/test/test_metrics.json
+    # ================== XGBoost ==================
+  XGBoost_learn:
+    cmd: python hoursing/XGBoost/learn/XGBoost_learn.py
+    deps:
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+      - hoursing/XGBoost/learn/XGBoost_learn.py
+      - hoursing/XGBoost/para.yaml
+    outs:
+      - hoursing/XGBoost/model.pkl
+    metrics:
+      - hoursing/XGBoost/learn_metrics.json
+
+  XGBoost_valid:
+    cmd: python hoursing/XGBoost/validation/XGBoost_validation.py
+    deps:
+      - data/processed/val_features.csv
+      - data/processed/val_labels.csv
+      - hoursing/XGBoost/model.pkl
+      - hoursing/XGBoost/validation/XGBoost_validation.py
+    metrics:
+      - hoursing/XGBoost/validation/validation_metrics.json
+
+  XGBoost_test:
+    cmd: python hoursing/XGBoost/test/XGBoost_test.py
+    deps:
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+      - hoursing/XGBoost/model.pkl
+      - hoursing/XGBoost/test/XGBoost_test.py
+    metrics:
+      - hoursing/XGBoost/test/test_metrics.json
+
+# ================== 神经网络 ==================
+  net_learn:
+    cmd: python hoursing/net/learn/net_learn.py
+    deps:
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+      - hoursing/net/learn/net_learn.py
+      - hoursing/net/para.yaml
+    outs:
+      - hoursing/net/model.h5
+      - hoursing/net/scaler.pkl      # 标准化器，用于验证/测试
+    metrics:
+      - hoursing/net/learn_metrics.json
+
+  net_valid:
+    cmd: python hoursing/net/validation/net_validation.py
+    deps:
+      - data/processed/val_features.csv
+      - data/processed/val_labels.csv
+      - hoursing/net/model.h5
+      - hoursing/net/scaler.pkl
+      - hoursing/net/validation/net_validation.py
+    metrics:
+      - hoursing/net/validation/validation_metrics.json
+
+  net_test:
+    cmd: python hoursing/net/test/net_test.py
+    deps:
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+      - hoursing/net/model.h5
+      - hoursing/net/scaler.pkl
+      - hoursing/net/test/net_test.py
+    metrics:
+      - hoursing/net/test/test_metrics.json
